@@ -143,3 +143,49 @@ jobs:
         # Compare les versions de composer.lock à la base des failles connues (advisories).
         # Pas besoin d'installer les dépendances : composer.lock suffit.
         run: composer audit --locked
+
+  # Construit l'image Docker de production. Elle n'est publiée que pour main.
+  image:
+    name: Image Docker
+    # Ce job ne démarre que si les trois jobs précédents ont réussi.
+    needs: [qualite, tests, securite]
+    runs-on: ubuntu-latest
+    # Seul ce job a besoin d'écrire dans le registre de paquets de GitHub (GHCR).
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Préparer Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Calculer le nom et les tags de l'image
+        # GHCR exige un nom en minuscules ; le SHA court (7 caractères) identifie le commit.
+        run: |
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+          echo "SHORT_SHA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Se connecter à GHCR
+        # Uniquement sur push (donc sur main) : une pull request ne publie rien.
+        if: github.event_name == 'push'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          # Jeton fourni automatiquement par GitHub, limité aux permissions du job.
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construire (et publier sur main) l'image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: prod
+          push: ${{ github.event_name == 'push' }}
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ env.SHORT_SHA }}
+          # Réutilise les couches Docker des exécutions précédentes pour aller plus vite.
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
