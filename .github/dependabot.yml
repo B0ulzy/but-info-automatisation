@@ -1,0 +1,21 @@
+# Dependabot ouvre chaque semaine des pull requests pour mettre à jour les dépendances.
+# Chaque pull request passe par la CI : on fusionne seulement si tout est vert.
+version: 2
+updates:
+  # Paquets PHP (composer.json et composer.lock).
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+
+  # Actions utilisées dans .github/workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  # Images de base du Dockerfile (FrankenPHP, Composer).
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
