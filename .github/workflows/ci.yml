@@ -1,0 +1,65 @@
+# Chaîne d'intégration continue de la ludothèque.
+name: CI
+
+# Quand la chaîne se déclenche : à chaque pull request, et à chaque push sur main
+# (c'est-à-dire quand une pull request est fusionnée).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Principe du moindre privilège : par défaut, les jobs peuvent seulement lire le dépôt.
+permissions:
+  contents: read
+
+# Si on pousse un nouveau commit sur la même branche, l'exécution en cours
+# devient obsolète : on l'annule pour ne pas gaspiller de temps machine.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Vérifie le style, l'analyse statique et la configuration, sans lancer l'application.
+  qualite:
+    name: Qualité du code
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        # Les actions sont épinglées par version majeure (@v7) : on reçoit les correctifs,
+        # pas les changements incompatibles.
+        uses: actions/checkout@v7
+
+      - name: Installer PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Trouver le dossier de cache de Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Mettre en cache les paquets Composer
+        # La clé dépend de composer.lock : le cache est réutilisé tant que les dépendances ne changent pas.
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Installer les dépendances
+        run: composer install --no-interaction --no-progress
+
+      # Les étapes suivantes appellent les scripts de composer.json :
+      # la CI lance exactement les mêmes commandes qu'en local.
+      - name: Valider composer.json
+        run: composer validate --strict
+
+      - name: Vérifier le style du code (PHP-CS-Fixer, en mode --dry-run --diff)
+        run: composer cs
+
+      - name: Analyse statique (PHPStan)
+        run: composer stan
+
+      - name: Lints Symfony (Twig, YAML, conteneur, mapping Doctrine)
+        run: composer lint
