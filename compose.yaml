@@ -1,0 +1,13 @@
+# Environnement de développement local (optionnel, voir le README).
+services:
+  app:
+    build:
+      context: .
+      target: dev
+    ports:
+      - "8000:80"
+    environment:
+      # Sert l'application en HTTP simple sur le port 80 du conteneur.
+      SERVER_NAME: ":80"
+    volumes:
+      - .:/app
