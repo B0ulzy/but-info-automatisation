@@ -124,3 +124,22 @@ jobs:
         with:
           name: couverture
           path: var/coverage/clover.xml
+
+  # Cherche des failles de sécurité connues dans les dépendances.
+  securite:
+    name: Audit de sécurité
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Auditer les dépendances (composer audit)
+        # Compare les versions de composer.lock à la base des failles connues (advisories).
+        # Pas besoin d'installer les dépendances : composer.lock suffit.
+        run: composer audit --locked
