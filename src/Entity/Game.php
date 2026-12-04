@@ -101,6 +101,14 @@ class Game
         return $this;
     }
 
+    /**
+     * Indique si le jeu se joue avec ce nombre de joueurs.
+     */
+    public function isSuitableFor(int $playerCount): bool
+    {
+        return $this->minPlayers <= $playerCount && $playerCount <= $this->maxPlayers;
+    }
+
     public function getDurationMinutes(): ?int
     {
         return $this->durationMinutes;
