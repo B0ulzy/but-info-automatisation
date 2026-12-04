@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <h1>Catalogue des jeux</h1>
+
+    <form method="get" class="filter">
+        <label for="players">Nombre de joueurs</label>
+        <input type="number" id="players" name="players" min="1" value="{{ players }}">
+        <button type="submit">Filtrer</button>
+        {% if players %}
+            <a href="{{ path('game_index') }}">Tout afficher</a>
+        {% endif %}
+    </form>
+
+    <ul class="games">
+        {% for game in games %}
+            <li>
+                <a href="{{ path('game_show', {id: game.id}) }}">{{ game.name }}</a>
+                <span class="meta">
+                    {{ game.category.name }} · {{ game.minPlayers }} à {{ game.maxPlayers }} joueurs · {{ game.durationMinutes|duration }}
+                </span>
+            </li>
+        {% else %}
+            <li>Aucun jeu ne correspond à votre recherche.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}

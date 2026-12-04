@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ game.name }} · Ludothèque{% endblock %}
+
+{% block body %}
+    <h1>{{ game.name }}</h1>
+
+    <p class="meta">
+        {{ game.category.name }} · {{ game.minPlayers }} à {{ game.maxPlayers }} joueurs
+        · {{ game.durationMinutes|duration }} · dès {{ game.minAge }} ans
+    </p>
+    <p>{{ game.description }}</p>
+    <p><a href="{{ path('game_edit', {id: game.id}) }}">Modifier ce jeu</a></p>
+
+    <h2>Avis</h2>
+    <p class="rating">
+        {% if averageRating is null %}
+            Pas encore d'avis.
+        {% else %}
+            Note moyenne : <strong>{{ averageRating|number_format(1, ',') }} / 5</strong>
+        {% endif %}
+    </p>
+
+    {% for review in game.reviews %}
+        <blockquote>
+            <strong>{{ review.rating }} / 5</strong> · {{ review.createdAt|date('d/m/Y') }}
+            <p>{{ review.comment }}</p>
+        </blockquote>
+    {% endfor %}
+
+    <h3>Donner votre avis</h3>
+    {{ form_start(reviewForm) }}
+        {{ form_widget(reviewForm) }}
+        <button type="submit">Publier l'avis</button>
+    {{ form_end(reviewForm) }}
+{% endblock %}

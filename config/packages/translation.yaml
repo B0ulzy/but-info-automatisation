@@ -1,0 +1,3 @@
+framework:
+    # Interface en français : les messages de validation de Symfony sont traduits automatiquement.
+    default_locale: fr

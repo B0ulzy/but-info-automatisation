@@ -2,11 +2,15 @@
 
 namespace App\Service;
 
+use Twig\Attribute\AsTwigFilter;
+
 class DurationFormatter
 {
     /**
      * Formate une durée en minutes : 45 donne « 45 min », 90 donne « 1 h 30 ».
+     * Utilisable dans Twig : {{ game.durationMinutes|duration }}
      */
+    #[AsTwigFilter('duration')]
     public function format(int $minutes): string
     {
         if ($minutes < 60) {
