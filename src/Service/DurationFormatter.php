@@ -8,7 +8,8 @@ class DurationFormatter
 {
     /**
      * Formate une durée en minutes : 45 donne « 45 min », 90 donne « 1 h 30 ».
-     * Utilisable dans Twig : {{ game.durationMinutes|duration }}
+     *
+     * Dans Twig, la méthode sert de filtre : {{ game.durationMinutes|duration }}
      */
     #[AsTwigFilter('duration')]
     public function format(int $minutes): string

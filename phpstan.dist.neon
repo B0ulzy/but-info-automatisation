@@ -1,0 +1,18 @@
+includes:
+    - vendor/phpstan/phpstan-symfony/extension.neon
+    - vendor/phpstan/phpstan-symfony/rules.neon
+    - vendor/phpstan/phpstan-doctrine/extension.neon
+    - vendor/phpstan/phpstan-doctrine/rules.neon
+
+parameters:
+    level: 6
+    paths:
+        - src
+        - tests
+    symfony:
+        # Conteneur compilé par Symfony (généré par "composer install") : PHPStan y lit les services.
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+    doctrine:
+        # Les entités sont remplies par les formulaires : leurs propriétés valent null tant que
+        # l'utilisateur n'a rien saisi, même si la colonne est NOT NULL en base (style MakerBundle).
+        allowNullablePropertyForRequiredField: true
