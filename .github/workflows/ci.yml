@@ -63,3 +63,64 @@ jobs:
 
       - name: Lints Symfony (Twig, YAML, conteneur, mapping Doctrine)
         run: composer lint
+
+  # Lance les tests unitaires et fonctionnels sur une vraie base MySQL.
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    # Un « service container » : GitHub démarre une base MySQL à côté du job.
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        # Le job attend que MySQL réponde (healthcheck) avant de lancer ses étapes.
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer PHP 8.2 avec PCOV (mesure de la couverture de code)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: pcov
+
+      # Même cache que dans le job qualite.
+      - name: Trouver le dossier de cache de Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Mettre en cache les paquets Composer
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Installer les dépendances
+        run: composer install --no-interaction --no-progress
+
+      # Le DATABASE_URL de .env pointe déjà vers 127.0.0.1:3306 avec root/root :
+      # c'est le port ouvert par le service container ci-dessus.
+      - name: Créer la base de test, appliquer les migrations et charger les fixtures
+        run: |
+          php bin/console doctrine:database:create --env=test
+          php bin/console doctrine:migrations:migrate --env=test --no-interaction
+          php bin/console doctrine:fixtures:load --env=test --no-interaction
+
+      - name: Lancer les tests avec mesure de la couverture
+        run: composer test -- --coverage-text --coverage-clover var/coverage/clover.xml
+
+      - name: Publier le rapport de couverture
+        # Le rapport est téléchargeable depuis la page de l'exécution, onglet « Artifacts ».
+        uses: actions/upload-artifact@v7
+        with:
+          name: couverture
+          path: var/coverage/clover.xml
