@@ -5,7 +5,8 @@ services:
       context: .
       target: dev
     ports:
-      - "8000:80"
+      # Port 8000 par défaut. S'il est déjà pris : APP_PORT=8001 docker compose up
+      - "${APP_PORT:-8000}:80"
     environment:
       # Sert l'application en HTTP simple sur le port 80 du conteneur.
       SERVER_NAME: ":80"
