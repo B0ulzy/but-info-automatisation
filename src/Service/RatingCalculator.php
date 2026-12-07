@@ -26,6 +26,6 @@ class RatingCalculator
             return null;
         }
 
-        return round($sum / $count);
+        return round($sum / $count, 1);
     }
 }
