@@ -132,3 +132,12 @@ docker run -p 8080:8080 \
   -e DATABASE_URL="mysql://utilisateur:motdepasse@hote:3306/ludotheque?serverVersion=8.4.0&charset=utf8mb4" \
   ghcr.io/b0ulzy/but-info-automatisation:latest
 ```
+
+## Branches pédagogiques
+
+| Branche | Contenu |
+|---|---|
+| `main` | Le projet complet avec sa chaîne CI/CD (corrigé du TD 1). |
+| `td1/depart` | Point de départ du TD 1 : aucun workflow. |
+| `td2/depart` | Point de départ du TD 2 : CI sans job image. |
+| `demo/test-casse` | Démonstration du CM : une régression fait échouer un test unitaire, puis elle est corrigée. |
